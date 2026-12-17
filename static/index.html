@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Графика — графический калькулятор</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/static/mark.svg" alt="">Графика</div>
+    <span class="separator"></span>
+    <button class="title" id="rename" title="Переименовать график">
+      <span id="title">Без названия</span><i data-icon="pencil"></i>
+    </button>
+    <input id="titleEdit" maxlength="70" aria-label="Название графика" hidden>
+    <div class="stretch"></div>
+    <span id="saved"><i data-icon="check"></i>Сохранено</span>
+    <button id="export" class="primary" title="Скачать график в PNG">
+      <i data-icon="download"></i><span>Скачать PNG</span>
+    </button>
+  </header>
+  <main>
+    <aside id="panel" aria-label="Выражения">
+      <div class="toolbar">
+        <div class="add-group">
+          <button id="add"><i data-icon="plus"></i>Добавить</button>
+          <button id="templates" title="Виды выражений" aria-expanded="false">
+            <i data-icon="down"></i>
+          </button>
+        </div>
+        <div class="menu" id="addMenu" hidden></div>
+        <div class="stretch"></div>
+        <button id="undo" title="Отменить (Ctrl+Z)" disabled><i data-icon="undo"></i></button>
+        <button id="redo" title="Повторить (Ctrl+Shift+Z)" disabled><i data-icon="redo"></i></button>
+        <span class="separator"></span>
+        <button id="collapse" title="Свернуть панель"><i data-icon="collapse"></i></button>
+      </div>
+      <div id="rows"></div>
+      <footer>
+        <button id="clear"><i data-icon="trash"></i>Очистить всё</button>
+        <div class="stretch"></div>
+        <span title="Аргументы тригонометрических функций задаются в радианах">
+          <i data-icon="angle"></i>Радианы
+        </span>
+      </footer>
+    </aside>
+    <section id="plane" aria-label="Координатная плоскость">
+      <canvas id="graph" tabindex="0" aria-label="Графики. Стрелки перемещают вид, плюс и минус меняют масштаб."></canvas>
+      <button class="floating" id="expand" title="Показать панель"><i data-icon="expand"></i></button>
+      <nav aria-label="Вид графика">
+        <button class="floating" id="settings" title="Настройки вида" aria-expanded="false">
+          <i data-icon="settings"></i>
+        </button>
+        <div class="floating zoom">
+          <button id="zoomIn" title="Приблизить"><i data-icon="plus"></i></button>
+          <button id="zoomOut" title="Отдалить"><i data-icon="minus"></i></button>
+        </div>
+        <button class="floating" id="home" title="Сбросить вид"><i data-icon="home"></i></button>
+      </nav>
+      <section class="menu" id="options" hidden>
+        <h2>Вид графика</h2>
+        <label>Сетка<input type="checkbox" id="grid"></label>
+        <label>Оси и деления<input type="checkbox" id="axes"></label>
+        <label>Пересечения<input type="checkbox" id="points"></label>
+      </section>
+      <output id="coordinates" hidden></output>
+    </section>
+  </main>
+  <div id="status" role="status" hidden></div>
+  <template id="rowTemplate">
+    <article class="row">
+      <div class="entry">
+        <span class="index"></span>
+        <button class="visibility"><i data-icon="wave"></i></button>
+        <div class="formula">
+          <input class="source" type="text" autocomplete="off" autocorrect="off"
+                 spellcheck="false" autocapitalize="none" placeholder="Введите выражение">
+          <div class="pretty" aria-hidden="true"></div>
+        </div>
+        <button class="remove" title="Удалить выражение"><i data-icon="close"></i></button>
+      </div>
+      <div class="details">
+        <div class="params"></div>
+        <div class="bounds" hidden>
+          <input aria-label="Начало t" data-key="start" spellcheck="false">
+          <span>≤ &nbsp;<em>t</em>&nbsp; ≤</span>
+          <input aria-label="Конец t" data-key="end" spellcheck="false">
+        </div>
+        <label class="shade" hidden><input type="checkbox">Закрасить площадь</label>
+        <div class="result" hidden></div>
+        <div class="notice" role="status" hidden></div>
+      </div>
+    </article>
+  </template>
+  <template id="sliderTemplate">
+    <div class="slider">
+      <div class="slider-head">
+        <button class="play" title="Запустить анимацию"><i data-icon="play"></i></button>
+        <label><em></em> = <input type="number" step="any" class="current"></label>
+        <div class="stretch"></div>
+        <button class="configure" title="Границы и шаг" aria-expanded="false"><i data-icon="tune"></i></button>
+      </div>
+      <div class="track">
+        <span></span><input type="range"><span></span>
+      </div>
+      <div class="limits" hidden>
+        <label>Мин.<input type="number" step="any" data-key="min"></label>
+        <label>Макс.<input type="number" step="any" data-key="max"></label>
+        <label>Шаг<input type="number" step="any" data-key="step"></label>
+      </div>
+      <small hidden>Нужны мин. &lt; макс. и положительный шаг в пределах диапазона</small>
+    </div>
+  </template>
+</body>
+</html>
