@@ -1,4 +1,3 @@
-// Галерея учебных примеров. Набор открывается одним вызовом loadDocument.
 import { loadDocument } from './app.js';
 
 export const examples = [
@@ -167,7 +166,6 @@ export function initExamples() {
     if (item) openExample(item);
   });
   confirm.addEventListener('close', () => { pending = null; });
-  // Клик по затемнению закрывает подтверждение без замены документа.
   confirm.addEventListener('click', e => { if (e.target === confirm) confirm.close(); });
 
   close.addEventListener('click', () => dialog.close());

@@ -40,7 +40,6 @@ svg { width: 20px; height: 20px; display: block; flex: none; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .spacer { flex: 1; }
 
-/* ---------- Шапка ---------- */
 .topbar {
   height: 60px;
   flex: none;
@@ -87,7 +86,6 @@ svg { width: 20px; height: 20px; display: block; flex: none; }
 .top-button svg { width: 18px; height: 18px; }
 .top-button.icon-only { padding: 0; width: 36px; justify-content: center; }
 
-/* ---------- Основная область ---------- */
 main { flex: 1; min-height: 0; display: flex; }
 
 #panel {
@@ -133,7 +131,6 @@ main { flex: 1; min-height: 0; display: flex; }
   top: calc(100% + 6px); left: 0;
   width: 230px; padding: 6px;
   display: grid; gap: 2px;
-  /* Под кнопкой остаётся высота панели за вычетом панели инструментов и отступа. */
   max-height: calc(100cqh - 56px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -151,7 +148,6 @@ main { flex: 1; min-height: 0; display: flex; }
   font: italic 16px var(--math);
 }
 
-/* ---------- Строки выражений ---------- */
 .rows { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 
 .row {
@@ -243,7 +239,6 @@ main { flex: 1; min-height: 0; display: flex; }
   padding: 5px 8px; border-radius: 4px;
 }
 
-/* ---------- Ползунки ---------- */
 .slider {
   --color: var(--blue);
   border: 1px solid var(--edge-soft);
@@ -296,7 +291,6 @@ main { flex: 1; min-height: 0; display: flex; }
 .limits input { width: 100%; min-width: 0; padding: 3px 5px; border: 1px solid var(--edge); border-radius: 6px; font-size: 13px; }
 .slider small { display: block; margin-top: 6px; color: var(--danger); font-size: 12px; }
 
-/* ---------- Низ панели ---------- */
 .panel-foot { flex: none; background: #fff; border-top: 1px solid var(--edge); }
 .keyboard-toggle {
   width: 100%; height: 40px;
@@ -312,7 +306,6 @@ main { flex: 1; min-height: 0; display: flex; }
 .link-button:hover { color: var(--danger); text-decoration: underline; }
 .radians { font-size: 12px; color: var(--muted); border: 1px solid var(--edge); border-radius: 999px; padding: 2px 9px; }
 
-/* ---------- Плоскость ---------- */
 #plane { container-type: size; position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; background: #fff; }
 #graph { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; outline: none; }
 #graph:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; }
@@ -355,7 +348,6 @@ body.closed #expand[hidden] { display: inline-flex !important; }
   overflow-wrap: anywhere;
 }
 
-/* ---------- Клавиатура ---------- */
 .keyboard {
   flex: none;
   border-top: 1px solid var(--edge);
@@ -405,7 +397,6 @@ body.closed #expand[hidden] { display: inline-flex !important; }
 .key sup { font-size: .7em; line-height: 0; }
 .key .sqrt { font-size: 19px; }
 
-/* ---------- Диалоги ---------- */
 .dialog {
   border: 0; border-radius: 14px; padding: 0;
   width: min(860px, calc(100vw - 32px));
@@ -486,7 +477,6 @@ body.closed #expand[hidden] { display: inline-flex !important; }
 .help-empty { text-align: center; padding: 26px 10px; color: var(--muted); display: grid; gap: 12px; justify-items: center; }
 .help-empty p { margin: 0; font-size: 15px; }
 
-/* ---------- Планшет и телефон ---------- */
 .kb-grid.main .key.wide { grid-column: span 2; }
 
 @media (max-width: 1000px) {
@@ -523,7 +513,6 @@ body.closed #expand[hidden] { display: inline-flex !important; }
   .help-item { flex-direction: column; gap: 6px; }
 }
 
-/* На коротком экране оставляем место для ввода и прокручиваем сами клавиши. */
 @media (max-width: 559px) {
   .keyboard { max-height: min(42dvh, max(100px, 100dvh - 318px)); }
 }

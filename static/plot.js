@@ -1,4 +1,3 @@
-// Геометрия экрана и отрисовка. Данные кривых и пересечения приходят из Python.
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
 export function format(v, digits = 4) {
@@ -124,7 +123,6 @@ export class Plot {
   sy(y) { return (this.view.y - y) * this.view.scale + this.view.height / 2; }
 
   pick(px, py) {
-    // Выбираем ближайшее место на отрезке, с приоритетом точек пересечения.
     let best = 100, target = null;
     const check = (x, y, color) => {
       const distance = (this.sx(x) - px) ** 2 + (this.sy(y) - py) ** 2;

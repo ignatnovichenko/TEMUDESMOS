@@ -1,5 +1,3 @@
-"""Запуск: python app.py"""
-
 import logging
 import os
 import threading
@@ -54,7 +52,6 @@ class Request(Model):
 
 
 def calculate_loop(pipe):
-    """Отдельный процесс позволяет прервать слишком долгий символьный расчёт."""
     from core.calculator import Calculator, Parameter, Row, View
 
     while True:

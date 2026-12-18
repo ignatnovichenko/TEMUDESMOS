@@ -1,5 +1,3 @@
-"""Вещественные вычисления, полилинии с разрывами и точки пересечения."""
-
 from dataclasses import dataclass
 from functools import reduce
 from itertools import pairwise
@@ -26,8 +24,6 @@ UNARY = {
 
 
 def evaluate(expr, values, cuts=None):
-    """Обход разрешённых узлов SymPy, без преобразования формулы в Python-код."""
-
     def visit(node):
         if node.is_Symbol:
             if node.name not in values:
@@ -81,7 +77,6 @@ def bound(text, params):
 
 
 def values_on(formula, grid, params):
-    """cuts[i] запрещает соединять i и i+1, даже если обе точки конечны."""
     cuts = np.zeros(len(grid) - 1, dtype=bool)
     parametric = formula.kind == "parametric"
     values = {**params, "t" if parametric else "x": grid}
@@ -107,7 +102,6 @@ def integral(formula, params):
     _, y, valid, cuts = values_on(formula, grid, params)
     if not valid.all() or cuts.any():
         raise ValueError("Проверьте область определения на отрезке")
-    # Вложенные сетки и поправка Ричардсона к формуле трапеций.
     fine = np.trapezoid(y, grid)
     coarse = np.trapezoid(y[::2], grid[::2])
     result = fine + (fine - coarse) / 3
@@ -124,7 +118,6 @@ class Curve:
     cuts: np.ndarray
 
     def paths(self):
-        """Каждая часть рисуется отдельно, включая края области определения."""
         limits = np.r_[0, np.flatnonzero(self.cuts) + 1, self.x.size]
         points = np.column_stack((self.x, self.y))
         isolated = self.valid.sum() == 1
@@ -137,8 +130,6 @@ class Curve:
 
 def sample_curve(formula, grid, params, scale=50):
     x, y, valid, cuts = values_on(formula, grid, params)
-    # У полюса чётного порядка знаменатель может не менять знак.
-    # Проверяем кривизну на длинных отрезках, сохраняя крутые прямые.
     with np.errstate(all="ignore"):
         long = (np.maximum(np.abs(np.diff(x)), np.abs(np.diff(y))) * scale > 25) & ~cuts
         if long.any():
@@ -154,7 +145,6 @@ def sample_curve(formula, grid, params, scale=50):
 
 
 def crossings(x, y, difference, cuts):
-    """Нули с линейной интерполяцией и приближённые изолированные касания."""
     good = ~cuts & np.isfinite(difference[:-1]) & np.isfinite(difference[1:])
     a, b = difference[:-1], difference[1:]
     hits = ((a == 0) ^ (b == 0)) | (np.signbit(a) != np.signbit(b))
@@ -164,7 +154,6 @@ def crossings(x, y, difference, cuts):
     py = y[idx] + q * (y[idx + 1] - y[idx])
     yield from zip(px, py)
 
-    # В окрестности локального минимума |d| ищем вершину параболы по трём точкам.
     u, v, w = difference[:-2], difference[1:-1], difference[2:]
     i = np.flatnonzero(
         good[:-1] & good[1:] & (abs(v) <= abs(u)) & (abs(v) < abs(w)) & (u * v > 0) & (v * w > 0)
@@ -177,8 +166,6 @@ def crossings(x, y, difference, cuts):
 
 
 def segment_intersections(first, second):
-    """Пересечения полилиний на разных сетках, в том числе параметрических."""
-
     def segments(curve):
         p = np.column_stack((curve.x, curve.y))
         return p[:-1][~curve.cuts], p[1:][~curve.cuts]
@@ -189,7 +176,6 @@ def segment_intersections(first, second):
     a, b = segments(first)
     c, d = segments(second)
     low, high = np.minimum(c, d), np.maximum(c, d)
-    # Группируем соседние отрезки и отбрасываем непересекающиеся прямоугольники.
     for start in range(0, len(a), 48):
         p, q = a[start : start + 48], b[start : start + 48]
         lo, hi = np.minimum(p, q), np.maximum(p, q)

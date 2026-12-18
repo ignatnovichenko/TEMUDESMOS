@@ -1,7 +1,5 @@
-// Справка с поиском по названиям, пояснениям и формулам.
 import { insertText } from './app.js';
 
-// item: title, text, formula (показывается моноширинно), insert (строка для вставки).
 const sections = [
   {
     title: 'Ввод и операции',

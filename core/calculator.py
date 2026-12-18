@@ -1,5 +1,3 @@
-"""Один запрос описывает всё состояние панели и видимую область."""
-
 import logging
 import math
 from dataclasses import dataclass, field
@@ -47,7 +45,6 @@ class Parameter:
         if not 0 < self.step <= span or span / self.step > 1e9:
             raise ValueError("Проверьте границы и шаг ползунка")
         steps = math.floor(span / self.step + 1e-9)
-        # За четыре секунды ползунок проходит от одного края до другого.
         pos = (self.value - self.min) / self.step
         pos = min(steps, max(0, pos)) + self.elapsed * steps / 4
         pos = steps - abs(pos % (2 * steps) - steps)

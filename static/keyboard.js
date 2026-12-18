@@ -1,10 +1,7 @@
-// Экранная математическая клавиатура. Правки формулы идут только через insertText редактора.
 import { expressionInput, insertText } from './app.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 
-// kind: insert — вставить text и сдвинуть курсор на back; fn — функция со скобками;
-// pow — степень; stat — статистика от списка; diff/integral — анализ; brackets — [ ].
 const k = (label, text, extra = {}) => ({label, kind: 'insert', text, back: 0, ...extra});
 const fn = (name, label = name) => ({label, kind: 'fn', name});
 
@@ -71,7 +68,6 @@ const tabs = [
 ];
 
 function label(button, text) {
-  // Верхние индексы в подписях x² и xⁿ.
   const match = text.match(/^(.*)([²³ⁿ])$/);
   if (!match) { button.textContent = text; return; }
   button.append(match[1]);
@@ -156,7 +152,6 @@ function apply(key) {
 }
 
 function scrollToInput() {
-  // Строка с ползунками может быть выше всей видимой панели.
   $('.source:focus')?.scrollIntoView({block: 'nearest'});
 }
 
@@ -211,7 +206,6 @@ export function initKeyboard() {
       label(element, key.label);
       if (key.title) element.title = key.title;
       if (key.kind === 'newline') element.classList.add('wide');
-      // Не даём кнопке забрать фокус и выделение у поля формулы.
       element.addEventListener('pointerdown', e => e.preventDefault());
       element.addEventListener('mousedown', e => e.preventDefault());
       element.addEventListener('click', () => apply(key));
@@ -263,7 +257,6 @@ export function initKeyboard() {
     setOpen(false);
     toggle.focus();
   });
-  // Меню обрабатывает Escape раньше клавиатуры.
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape' || e.defaultPrevented || panel.hidden || $('dialog[open]')) return;
     setOpen(false);

@@ -153,7 +153,6 @@ async function request() {
   }
 }
 
-// Типографика применяется только вне режима правки, исходный текст сохраняется.
 function pretty(element, text) {
   element.replaceChildren();
   const tokens = text.match(/[A-Za-z]+|\^\d+|<=|>=|\d+(?:\.\d+)?|[^\s]/gu) || [];
@@ -386,7 +385,6 @@ function refreshSlider(name) {
   }
 }
 
-// Публичные действия редактора. Дополнительные модули не меняют model напрямую.
 export function expressionInput() {
   document.body.classList.remove('closed');
   if (!active?.isConnected) {
