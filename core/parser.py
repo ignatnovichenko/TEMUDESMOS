@@ -1,9 +1,3 @@
-"""Текст → проверенное дерево выражения → разрешённые узлы SymPy.
-
-AST используется только как синтаксический анализатор. Никакой код из
-входной строки не компилируется для исполнения.
-"""
-
 import ast
 import logging
 import math
@@ -61,7 +55,6 @@ class Formula:
 
 
 def syntax(source):
-    """Поддерживаем также 2x, 3sin(x), 2(x+1) и соседние скобки."""
     tokens = []
     pos = 0
     while pos < len(source):
@@ -126,7 +119,6 @@ class Builder:
         def child(arg):
             return self.build(arg, depth + 1)
 
-        # Не упрощаем x/x и 0·log(x), чтобы сохранить область определения.
         if isinstance(node, ast.Constant) and type(node.value) in (int, float):
             if not math.isfinite(node.value) or abs(node.value) > 1e100:
                 raise ValueError("Слишком большое число")
@@ -174,7 +166,6 @@ class Builder:
                     raise ValueError("Допускается до двух операций diff")
                 value = child(args[0])
                 self.guards.append(value)
-                # Символьное упрощение огромной целой степени может исчерпать память.
                 for power in value.atoms(sp.Pow):
                     exponent = power.exp
                     if exponent.is_Number and abs(exponent) > 10000:
@@ -236,7 +227,6 @@ class Builder:
 
 @lru_cache(maxsize=32)
 def parse_all(sources):
-    """Два прохода позволяют ссылаться на функции и списки ниже по панели."""
     texts = [s.strip().translate(TRANSLATE) for s in sources]
     definitions, lists, errors = {}, {}, {}
     for i, text in enumerate(texts):

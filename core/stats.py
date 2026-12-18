@@ -1,5 +1,3 @@
-"""Статистика конечных одномерных выборок."""
-
 import numpy as np
 
 OPERATIONS = {
@@ -33,7 +31,6 @@ def histogram(values, bins=None):
     data = sample(values)
     if bins is not None and (not 1 <= bins <= 200 or int(bins) != bins):
         raise ValueError("Число интервалов должно быть целым от 1 до 200")
-    # Правило Стерджеса ограничивает расход памяти и при наличии выбросов.
     counts, edges = np.histogram(data, bins=int(bins) if bins else "sturges")
     if not np.isfinite(edges).all() or np.any(np.diff(edges) <= 0):
         raise ValueError("Проверьте диапазон данных")

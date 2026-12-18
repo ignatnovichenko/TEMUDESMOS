@@ -1,5 +1,3 @@
-"""Запуск: python app.py"""
-
 import logging
 import os
 import threading
@@ -11,7 +9,7 @@ from pathlib import Path
 import uvicorn
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -54,7 +52,6 @@ class Request(Model):
 
 
 def calculate_loop(pipe):
-    """Отдельный процесс позволяет прервать слишком долгий символьный расчёт."""
     from core.calculator import Calculator, Parameter, Row, View
 
     while True:
@@ -124,7 +121,7 @@ async def lifespan(app):
         worker.close()
 
 
-app = FastAPI(title="Графика", lifespan=lifespan)
+app = FastAPI(title="Temu Desmos", lifespan=lifespan)
 
 
 @app.exception_handler(RequestValidationError)
@@ -139,8 +136,7 @@ def calculate(request: Request):
 
 @app.get("/")
 def index():
-    page = STATIC / "index.html"
-    return FileResponse(page) if page.is_file() else RedirectResponse("/docs")
+    return FileResponse(STATIC / "index.html")
 
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
