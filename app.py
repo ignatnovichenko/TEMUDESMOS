@@ -11,7 +11,7 @@ from pathlib import Path
 import uvicorn
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -139,7 +139,8 @@ def calculate(request: Request):
 
 @app.get("/")
 def index():
-    return FileResponse(STATIC / "index.html")
+    page = STATIC / "index.html"
+    return FileResponse(page) if page.is_file() else RedirectResponse("/docs")
 
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
