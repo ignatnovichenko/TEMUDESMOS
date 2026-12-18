@@ -1,4 +1,7 @@
 import {Plot, format} from './plot.js';
+import {initKeyboard} from './keyboard.js';
+import {initExamples} from './examples.js';
+import {initHelp} from './help.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -12,7 +15,7 @@ const paths = {
   redo: 'M15 5l6 6-6 6M21 11H10q-7 0-7 7',
   collapse: 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M9 3v18m7-12-3 3 3 3',
   expand: 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M9 3v18m5-12 3 3-3 3',
-  trash: 'M3 6h18M9 6V3h6v3M5 6l1 14q0 1 2 1h8q2 0 2-1l1-14M10 10v7m4-7v7',
+  search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M16 16l5 5',
   angle: 'M21 19H3L16 4m-4 15q0-4-3-6',
   home: 'M3 10l9-8 9 8v9q0 2-2 2h-4v-7H9v7H5q-2 0-2-2z',
   tune: 'M3 7h5m4 0h9M3 17h10m4 0h4M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0m5 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
@@ -385,7 +388,7 @@ function refreshSlider(name) {
   }
 }
 
-export function expressionInput() {
+function expressionInput() {
   document.body.classList.remove('closed');
   if (!active?.isConnected) {
     const i = model.rows.findIndex(row => !row.text);
@@ -396,7 +399,7 @@ export function expressionInput() {
   return active;
 }
 
-export function insertText(text, back = 0) {
+function insertText(text, back = 0) {
   expressionInput();
   active.setRangeText(text, active.selectionStart, active.selectionEnd, 'end');
   const cursor = Math.max(0, active.selectionEnd - back);
@@ -404,7 +407,7 @@ export function insertText(text, back = 0) {
   active.dispatchEvent(new Event('input', {bubbles: true}));
 }
 
-export function loadDocument(texts, parameters = {}, title = 'Без названия') {
+function loadDocument(texts, parameters = {}, title = 'Без названия') {
   remember();
   playing.clear();
   model = newDocument(texts.length ? texts : [''], parameters, title);
@@ -509,5 +512,15 @@ $('#export').onclick = () => {
 
 try { model = JSON.parse(localStorage.getItem(storageKey)); } catch { model = null; }
 if (!model?.rows?.length)
-  model = newDocument(['y = a * sin(x)', 'y = 0.4x^2 - 2', 'y = 0.5x + 2', ''], {a: {...defaults, value: 2}});
+  model = newDocument(['y = a * sin(x)', 'y = 0.4x^2 - 2', 'y = 0.5x + 2', ''], {a: {value: 2}});
 renderAll();
+
+for (const dialog of $$('dialog')) {
+  dialog.onclick = event => {
+    if (event.target === dialog || event.target.closest('.dialog-close')) dialog.close();
+  };
+}
+
+initKeyboard(expressionInput, insertText);
+initExamples(loadDocument);
+initHelp(insertText);

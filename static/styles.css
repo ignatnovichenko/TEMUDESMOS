@@ -394,8 +394,6 @@ body.closed #expand[hidden] { display: inline-flex !important; }
 .key.fn { font-style: italic; }
 .key.cmd { font: 13px var(--ui); padding: 0 2px; background: #e3e7ee; color: #303a4a; }
 .key.cmd.accent { background: var(--blue); border-color: var(--blue); color: #fff; }
-.key sup { font-size: .7em; line-height: 0; }
-.key .sqrt { font-size: 19px; }
 
 .dialog {
   border: 0; border-radius: 14px; padding: 0;

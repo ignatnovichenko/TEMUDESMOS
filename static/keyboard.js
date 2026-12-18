@@ -1,264 +1,152 @@
-import { expressionInput, insertText } from './app.js';
-
-const $ = (selector, root = document) => root.querySelector(selector);
-
-const k = (label, text, extra = {}) => ({label, kind: 'insert', text, back: 0, ...extra});
-const fn = (name, label = name) => ({label, kind: 'fn', name});
-
-const tabs = [
-  {
-    id: 'main', title: 'Основные', grid: 'main',
-    keys: [
-      k('x', 'x', {cls: 'fn'}), k('y', 'y', {cls: 'fn'}), k('a', 'a', {cls: 'fn'}),
-      k('7', '7', {cls: 'digit'}), k('8', '8', {cls: 'digit'}), k('9', '9', {cls: 'digit'}),
-      k('÷', '/', {cls: 'op', title: 'Деление'}), k('(', '(', {cls: 'op'}), k(')', ')', {cls: 'op'}),
-      {label: '←', kind: 'left', cls: 'cmd', title: 'Курсор влево'},
-      {label: '→', kind: 'right', cls: 'cmd', title: 'Курсор вправо'},
-      {label: '⌫', kind: 'backspace', cls: 'cmd', title: 'Удалить символ слева'},
-
-      k('b', 'b', {cls: 'fn'}), k('c', 'c', {cls: 'fn'}), k('t', 't', {cls: 'fn'}),
-      k('4', '4', {cls: 'digit'}), k('5', '5', {cls: 'digit'}), k('6', '6', {cls: 'digit'}),
-      k('×', '*', {cls: 'op', title: 'Умножение'}), k('<', '<', {cls: 'op'}), k('>', '>', {cls: 'op'}),
-      k('=', '=', {cls: 'op'}), k('≤', '<=', {cls: 'op'}), k('≥', '>=', {cls: 'op'}),
-
-      {label: 'x²', kind: 'pow', text: '^2', cls: 'fn', title: 'Квадрат'},
-      {label: 'xⁿ', kind: 'pow', text: '^()', back: 1, cls: 'fn', title: 'Степень'},
-      {label: '√', kind: 'fn', name: 'sqrt', cls: 'fn', title: 'Квадратный корень'},
-      k('1', '1', {cls: 'digit'}), k('2', '2', {cls: 'digit'}), k('3', '3', {cls: 'digit'}),
-      k('−', '-', {cls: 'op', title: 'Минус'}), k('+', '+', {cls: 'op'}),
-      k('π', 'pi', {cls: 'fn', title: 'Число пи'}), k(',', ',', {cls: 'op'}),
-      k('.', '.', {cls: 'digit', title: 'Десятичная точка'}),
-
-      {label: '|x|', kind: 'fn', name: 'abs', cls: 'fn', title: 'Модуль'},
-      k('e', 'e', {cls: 'fn', title: 'Основание натурального логарифма'}),
-      k('0', '0', {cls: 'digit'}),
-      {label: 'Новая строка', kind: 'newline', cls: 'cmd accent', title: 'Добавить выражение'},
-    ],
-  },
-  {
-    id: 'funcs', title: 'Функции', grid: 'funcs',
-    keys: [
-      fn('sin'), fn('cos'), fn('tan'), fn('cot'), fn('arcsin'), fn('arccos'), fn('arctan'),
-      fn('sinh'), fn('cosh'), fn('tanh'), fn('exp'), fn('ln'), fn('log'),
-      {label: '√', kind: 'fn', name: 'sqrt', cls: 'fn', title: 'Квадратный корень'},
-      {label: '|x|', kind: 'fn', name: 'abs', cls: 'fn', title: 'Модуль'},
-      {label: 'x²', kind: 'pow', text: '^2', cls: 'fn', title: 'Квадрат'},
-      k('π', 'pi', {cls: 'fn'}), k('e', 'e', {cls: 'fn'}),
-      {label: '←', kind: 'left', cls: 'cmd', title: 'Курсор влево'},
-      {label: '→', kind: 'right', cls: 'cmd', title: 'Курсор вправо'},
-      {label: '⌫', kind: 'backspace', cls: 'cmd', title: 'Удалить символ слева'},
-    ],
-  },
-  {
-    id: 'analysis', title: 'Анализ', grid: 'analysis',
-    keys: [
-      {label: 'diff', kind: 'diff', cls: 'fn', title: 'Производная diff(f(x), x)'},
-      {label: 'integral', kind: 'integral', cls: 'fn', title: 'Интеграл integral(f(x), a, b)'},
-      {label: '[ ]', kind: 'brackets', cls: 'op', title: 'Квадратные скобки списка'},
-      k('L', 'L', {cls: 'fn'}), k('X', 'X', {cls: 'fn'}), k('Y', 'Y', {cls: 'fn'}),
-      k(',', ',', {cls: 'op'}),
-      ...['mean', 'median', 'var', 'stdev', 'min', 'max'].map(name => ({label: name, kind: 'stat', name, cls: 'fn'})),
-      {label: 'histogram', kind: 'stat', name: 'histogram', list: 'L', cls: 'fn', title: 'Гистограмма histogram(L)'},
-      {label: 'scatter', kind: 'scatter', cls: 'fn', title: 'Облако точек и регрессия scatter(X, Y)'},
-      {label: '←', kind: 'left', cls: 'cmd', title: 'Курсор влево'},
-      {label: '→', kind: 'right', cls: 'cmd', title: 'Курсор вправо'},
-      {label: '⌫', kind: 'backspace', cls: 'cmd', title: 'Удалить символ слева'},
-    ],
-  },
+const functions = [
+  'sin', 'cos', 'tan', 'cot', 'arcsin', 'arccos', 'arctan',
+  'sinh', 'cosh', 'tanh', 'exp', 'ln', 'log'
 ];
+const stats = ['mean', 'median', 'var', 'stdev', 'min', 'max', 'histogram'];
+const editing = ['←', '→', '⌫'];
 
-function label(button, text) {
-  const match = text.match(/^(.*)([²³ⁿ])$/);
-  if (!match) { button.textContent = text; return; }
-  button.append(match[1]);
-  const sup = document.createElement('sup');
-  sup.textContent = match[2];
-  button.append(sup);
+const keys = {
+  main: [
+    'x', 'y', 'a', '7', '8', '9', '÷', '(', ')', ...editing,
+    'b', 'c', 't', '4', '5', '6', '×', '<', '>', '=', '≤', '≥',
+    'x²', 'xⁿ', '√', '1', '2', '3', '−', '+', 'π', ',', '.',
+    '|x|', 'e', '0', 'Новая строка'
+  ],
+  funcs: [...functions, '√', '|x|', 'x²', 'π', 'e', ...editing],
+  analysis: ['diff', 'integral', '[ ]', 'L', 'X', 'Y', ',', ...stats, 'scatter', ...editing]
+};
+
+const symbols = {'÷': '/', '×': '*', '≤': '<=', '≥': '>=', '−': '-', 'π': 'pi'};
+const titles = {
+  '÷': 'Деление', '×': 'Умножение', '−': 'Минус', '.': 'Десятичная точка',
+  '←': 'Курсор влево', '→': 'Курсор вправо', '⌫': 'Удалить символ слева',
+  'x²': 'Квадрат', 'xⁿ': 'Степень', '√': 'Квадратный корень', '|x|': 'Модуль',
+  'π': 'Число пи', e: 'Основание натурального логарифма', '[ ]': 'Список',
+  diff: 'Производная diff(f(x), x)', integral: 'Интеграл integral(f(x), a, b)',
+  histogram: 'Гистограмма histogram(L)', scatter: 'Линейная регрессия scatter(X, Y)',
+  'Новая строка': 'Добавить выражение'
+};
+
+function keyClass(key) {
+  if (key === 'Новая строка') return 'key cmd accent wide';
+  if (editing.includes(key)) return 'key cmd';
+  if (/^[0-9.]$/.test(key)) return 'key digit';
+  if (key === '[ ]' || '÷()×<>=≤≥−+,'.includes(key)) return 'key op';
+  return functions.includes(key) ? 'key' : 'key fn';
 }
 
-function selected(input) {
-  return input.value.slice(input.selectionStart, input.selectionEnd);
-}
-
-function moveCursor(direction) {
-  const input = expressionInput();
-  const {selectionStart: start, selectionEnd: end, value} = input;
-  let position;
-  if (start !== end) position = direction < 0 ? start : end;
-  else position = direction < 0 ? Math.max(0, start - 1) : Math.min(value.length, end + 1);
-  input.setSelectionRange(position, position);
-}
-
-function backspace() {
-  const input = expressionInput();
-  let {selectionStart: start, selectionEnd: end} = input;
-  if (start === end) {
-    if (start === 0) return;
-    start -= 1;
-  }
-  input.setRangeText('', start, end, 'end');
-  input.dispatchEvent(new Event('input', {bubbles: true}));
-}
-
-function apply(key) {
-  switch (key.kind) {
-    case 'insert':
-      insertText(key.text, key.back || 0);
-      break;
-    case 'fn': {
-      const text = selected(expressionInput());
-      if (text) insertText(key.name + '(' + text + ')');
-      else insertText(key.name + '()', 1);
-      break;
-    }
-    case 'pow': {
-      const text = selected(expressionInput());
-      const base = text ? '(' + text + ')' : '';
-      insertText(base + key.text, key.back || 0);
-      break;
-    }
-    case 'diff': {
-      const text = selected(expressionInput());
-      insertText('diff(' + (text || 'x^2') + ', x)');
-      break;
-    }
-    case 'integral': {
-      const text = selected(expressionInput());
-      insertText('integral(' + (text || 'sin(x)') + ', 0, pi)');
-      break;
-    }
-    case 'stat': {
-      const text = selected(expressionInput());
-      insertText(key.name + '(' + (text || key.list || 'L') + ')');
-      break;
-    }
-    case 'scatter': {
-      const text = selected(expressionInput());
-      insertText('scatter(' + (text ? text + ', Y' : 'X, Y') + ')');
-      break;
-    }
-    case 'brackets': {
-      const text = selected(expressionInput());
-      if (text) insertText('[' + text + ']');
-      else insertText('[]', 1);
-      break;
-    }
-    case 'left': moveCursor(-1); break;
-    case 'right': moveCursor(1); break;
-    case 'backspace': backspace(); break;
-    case 'newline': $('#add').click(); break;
-  }
-  scrollToInput();
-}
-
-function scrollToInput() {
-  $('.source:focus')?.scrollIntoView({block: 'nearest'});
-}
-
-export function initKeyboard() {
-  const panel = $('#keyboard');
-  const toggle = $('#keyboardToggle');
-
-  const head = document.createElement('div');
-  head.className = 'kb-head';
-  const tabList = document.createElement('div');
-  tabList.className = 'kb-tabs';
-  tabList.setAttribute('role', 'tablist');
-  tabList.setAttribute('aria-label', 'Разделы клавиатуры');
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'kb-close';
-  close.title = 'Закрыть клавиатуру';
-  close.setAttribute('aria-label', close.title);
-  close.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>';
-  head.append(tabList, close);
-
-  const body = document.createElement('div');
-  body.className = 'kb-body';
-  panel.append(head, body);
-
-  const tabButtons = new Map();
-  const grids = new Map();
-  for (const tab of tabs) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'kb-tab';
-    button.id = 'kbTab-' + tab.id;
-    button.textContent = tab.title;
-    button.setAttribute('role', 'tab');
-    button.setAttribute('aria-controls', 'kbGrid-' + tab.id);
-    button.setAttribute('aria-selected', 'false');
-    button.addEventListener('pointerdown', e => e.preventDefault());
-    button.addEventListener('click', () => selectTab(tab.id));
-    tabList.append(button);
-    tabButtons.set(tab.id, button);
-
-    const grid = document.createElement('div');
-    grid.className = 'kb-grid ' + tab.grid;
-    grid.id = 'kbGrid-' + tab.id;
-    grid.setAttribute('role', 'tabpanel');
-    grid.setAttribute('aria-labelledby', button.id);
-    grid.hidden = true;
-    for (const key of tab.keys) {
-      const element = document.createElement('button');
-      element.type = 'button';
-      element.className = 'key' + (key.cls ? ' ' + key.cls : '');
-      label(element, key.label);
-      if (key.title) element.title = key.title;
-      if (key.kind === 'newline') element.classList.add('wide');
-      element.addEventListener('pointerdown', e => e.preventDefault());
-      element.addEventListener('mousedown', e => e.preventDefault());
-      element.addEventListener('click', () => apply(key));
-      grid.append(element);
-    }
-    body.append(grid);
-    grids.set(tab.id, grid);
-  }
-  function selectTab(id) {
-    for (const [key, button] of tabButtons) {
-      button.setAttribute('aria-selected', String(key === id));
-      button.tabIndex = key === id ? 0 : -1;
-      grids.get(key).hidden = key !== id;
-    }
-  }
-  selectTab('main');
-
-  tabList.addEventListener('keydown', e => {
-    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    const ids = tabs.map(t => t.id);
-    const current = ids.findIndex(id => tabButtons.get(id).getAttribute('aria-selected') === 'true');
-    const next = ids[(current + (e.key === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length];
-    selectTab(next);
-    tabButtons.get(next).focus();
-    e.preventDefault();
-  });
-
+export function initKeyboard(expressionInput, insertText) {
+  const panel = document.querySelector('#keyboard');
+  const toggle = document.querySelector('#keyboardToggle');
+  const tabs = [...panel.querySelectorAll('.kb-tab')];
   const mobile = window.matchMedia('(max-width: 790px), (pointer: coarse)');
+
+  function press(key) {
+    if (key === 'Новая строка') {
+      document.querySelector('#add').click();
+      return;
+    }
+    const input = expressionInput();
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    const text = input.value.slice(start, end);
+
+    if (key === '←' || key === '→') {
+      const step = text ? 0 : 1;
+      const pos = key === '←' ? Math.max(0, start - step) : Math.min(input.value.length, end + step);
+      input.setSelectionRange(pos, pos);
+    } else if (key === '⌫') {
+      if (!text && start === 0) return;
+      if (!text) input.setSelectionRange(start - 1, start);
+      insertText('');
+    } else if (key === 'x²' || key === 'xⁿ') {
+      const base = text ? '(' + text + ')' : '';
+      if (key === 'x²') insertText(base + '^2');
+      else insertText(base + '^()', 1);
+    } else if (functions.includes(key) || key === '√' || key === '|x|') {
+      const name = key === '√' ? 'sqrt' : key === '|x|' ? 'abs' : key;
+      insertText(name + '(' + text + ')', text ? 0 : 1);
+    } else if (key === '[ ]') {
+      insertText('[' + text + ']', text ? 0 : 1);
+    } else if (key === 'diff') {
+      insertText('diff(' + (text || 'x^2') + ', x)');
+    } else if (key === 'integral') {
+      insertText('integral(' + (text || 'sin(x)') + ', 0, pi)');
+    } else if (key === 'scatter') {
+      insertText('scatter(' + (text || 'X') + ', Y)');
+    } else if (stats.includes(key)) {
+      insertText(key + '(' + (text || 'L') + ')');
+    } else {
+      insertText(symbols[key] || key);
+    }
+    input.scrollIntoView({block: 'nearest'});
+  }
+
+  for (const [name, labels] of Object.entries(keys)) {
+    const grid = document.querySelector('#kbGrid-' + name);
+    for (const key of labels) {
+      const button = document.createElement('button');
+      button.className = keyClass(key);
+      button.textContent = key;
+      if (titles[key]) button.title = titles[key];
+      button.onclick = () => press(key);
+      grid.append(button);
+    }
+  }
+
+  function selectTab(active) {
+    for (const tab of tabs) {
+      const selected = tab === active;
+      tab.setAttribute('aria-selected', selected);
+      tab.tabIndex = selected ? 0 : -1;
+      document.getElementById(tab.getAttribute('aria-controls')).hidden = !selected;
+    }
+  }
+
+  for (const tab of tabs) {
+    tab.onclick = () => selectTab(tab);
+    tab.onkeydown = event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const step = event.key === 'ArrowRight' ? 1 : -1;
+      const next = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
+      selectTab(next);
+      next.focus();
+    };
+  }
+  selectTab(tabs[0]);
+  panel.onpointerdown = event => {
+    if (event.target.closest('.key, .kb-tab')) event.preventDefault();
+  };
+
   function inputMode() {
     for (const input of document.querySelectorAll('.source')) {
       if (panel.hidden || !mobile.matches) input.removeAttribute('inputmode');
       else input.setAttribute('inputmode', 'none');
     }
   }
-  new MutationObserver(inputMode).observe($('#rows'), {childList: true});
-  mobile.addEventListener('change', inputMode);
 
-  new ResizeObserver(scrollToInput).observe($('#rows'));
+  const rows = document.querySelector('#rows');
+  new MutationObserver(inputMode).observe(rows, {childList: true});
+  mobile.addEventListener('change', inputMode);
+  new ResizeObserver(() => {
+    rows.querySelector('.source:focus')?.scrollIntoView({block: 'nearest'});
+  }).observe(rows);
 
   function setOpen(open) {
     panel.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-expanded', open);
     inputMode();
     if (open) expressionInput();
   }
 
-  toggle.addEventListener('click', () => setOpen(panel.hidden));
-  close.addEventListener('click', () => {
+  toggle.onclick = () => setOpen(panel.hidden);
+  panel.querySelector('.kb-close').onclick = () => {
     setOpen(false);
     toggle.focus();
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || e.defaultPrevented || panel.hidden || $('dialog[open]')) return;
+  };
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.defaultPrevented || panel.hidden || document.querySelector('dialog[open]')) return;
     setOpen(false);
   });
 }

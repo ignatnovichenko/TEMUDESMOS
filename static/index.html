@@ -7,7 +7,6 @@
   <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/styles.css">
   <script type="module" src="/static/app.js"></script>
-  <script type="module" src="/static/tools.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -87,15 +86,88 @@
 
   <div id="status" class="status" role="status" hidden></div>
 
-  <section id="keyboard" class="keyboard" aria-label="Математическая клавиатура" hidden></section>
+  <section id="keyboard" class="keyboard" aria-label="Математическая клавиатура" hidden>
+    <div class="kb-head">
+      <div class="kb-tabs" role="tablist" aria-label="Разделы клавиатуры">
+        <button id="kbTab-main" class="kb-tab" role="tab" aria-controls="kbGrid-main">Основные</button>
+        <button id="kbTab-funcs" class="kb-tab" role="tab" aria-controls="kbGrid-funcs">Функции</button>
+        <button id="kbTab-analysis" class="kb-tab" role="tab" aria-controls="kbGrid-analysis">Анализ</button>
+      </div>
+      <button class="kb-close" title="Закрыть клавиатуру"><i data-icon="close"></i></button>
+    </div>
+    <div class="kb-body">
+      <div id="kbGrid-main" class="kb-grid main" role="tabpanel" aria-labelledby="kbTab-main"></div>
+      <div id="kbGrid-funcs" class="kb-grid funcs" role="tabpanel" aria-labelledby="kbTab-funcs" hidden></div>
+      <div id="kbGrid-analysis" class="kb-grid analysis" role="tabpanel" aria-labelledby="kbTab-analysis" hidden></div>
+    </div>
+  </section>
 
-  <dialog id="examplesDialog" class="dialog examples-dialog" aria-labelledby="examplesTitle"></dialog>
-  <dialog id="helpDialog" class="dialog help-dialog" aria-labelledby="helpTitle"></dialog>
+  <dialog id="examplesDialog" class="dialog examples-dialog" aria-labelledby="examplesTitle">
+    <div class="dialog-head">
+      <h2 id="examplesTitle">Примеры</h2>
+      <button class="dialog-close" title="Закрыть примеры"><i data-icon="close"></i></button>
+    </div>
+    <div class="dialog-body">
+      <div class="chips" role="group" aria-label="Категории примеров">
+        <button class="chip" aria-pressed="true" autofocus>Все</button>
+        <button class="chip" aria-pressed="false">Функции</button>
+        <button class="chip" aria-pressed="false">Анализ</button>
+        <button class="chip" aria-pressed="false">Данные</button>
+      </div>
+      <div class="cards"></div>
+    </div>
+  </dialog>
+
+  <template id="exampleTemplate">
+    <article class="card">
+      <span class="category"></span>
+      <h3></h3>
+      <p class="goal"></p>
+      <ul class="formulas"></ul>
+      <button class="button primary">Открыть</button>
+    </article>
+  </template>
+
+  <dialog id="helpDialog" class="dialog help-dialog" aria-labelledby="helpTitle">
+    <div class="dialog-head">
+      <h2 id="helpTitle">Справка</h2>
+      <button class="dialog-close" title="Закрыть справку"><i data-icon="close"></i></button>
+    </div>
+    <div class="dialog-body">
+      <div class="help-search">
+        <i data-icon="search"></i>
+        <input type="search" id="helpSearch" placeholder="Поиск по справке" aria-label="Поиск по справке" autocomplete="off" autofocus>
+      </div>
+      <div class="help-list"></div>
+      <div class="help-empty" hidden>
+        <p>Ничего не найдено</p>
+        <button class="button">Сбросить поиск</button>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="helpSection">
+    <details class="help-section" open>
+      <summary></summary>
+      <div class="help-items"></div>
+    </details>
+  </template>
+
+  <template id="helpItem">
+    <div class="help-item">
+      <div class="text">
+        <h4></h4>
+        <p></p>
+      </div>
+      <button class="button">Вставить</button>
+    </div>
+  </template>
+
   <dialog id="confirmDialog" class="dialog confirm-dialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
-    <h2 id="confirmTitle">Заменить текущий документ?</h2>
-    <p id="confirmText">Пример «<span id="confirmName"></span>» заменит все выражения. Исходный документ можно вернуть через Ctrl+Z.</p>
+    <h2 id="confirmTitle">Открыть пример?</h2>
+    <p id="confirmText">«<span id="confirmName"></span>» заменит текущие формулы. Вернуть их можно через Ctrl+Z.</p>
     <div class="dialog-actions">
-      <button type="button" id="confirmCancel" class="button">Отмена</button>
+      <button type="button" id="confirmCancel" class="button" autofocus>Отмена</button>
       <button type="button" id="confirmOpen" class="button primary">Открыть пример</button>
     </div>
   </dialog>

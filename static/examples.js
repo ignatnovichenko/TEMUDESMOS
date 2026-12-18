@@ -1,185 +1,105 @@
-import { loadDocument } from './app.js';
-
-export const examples = [
+const examples = [
   {
     title: 'Амплитуда и частота', category: 'Функции',
-    description: 'Двигайте ползунки a, b и c: a меняет амплитуду, b — частоту, c — сдвиг по вертикали.',
+    description: 'Параметр a меняет амплитуду, b задаёт частоту, а c сдвигает график вверх или вниз.',
     expressions: ['y = a*sin(b*x)+c'],
-    parameters: {a: {value: 2, min: -5, max: 5, step: 0.1}, b: {value: 1, min: -5, max: 5, step: 0.1}, c: {value: 0, min: -5, max: 5, step: 0.1}},
+    parameters: {a: {value: 2}, c: {value: 0}},
   },
   {
     title: 'Парабола и прямая', category: 'Функции',
-    description: 'Найдите две точки пересечения параболы и прямой, они отмечены на графике.',
+    description: 'При каких x парабола пересекает прямую?',
     expressions: ['y=x^2-2', 'y=x'],
-    parameters: {},
   },
   {
     title: 'Между графиками', category: 'Функции',
-    description: 'Сравните нестрогую границу y ≥ x² − 3 (сплошная линия) и строгую y < 2 − x (пунктир).',
+    description: 'В общей части закраски выполняются оба неравенства. Пунктирная граница в неё не входит.',
     expressions: ['y>=x^2-3', 'y<2-x'],
-    parameters: {},
   },
   {
     title: 'Асимптота', category: 'Функции',
-    description: 'Вертикальная асимптота x = a. Сдвиньте ползунок a, чтобы переместить полюс.',
+    description: 'При x = a знаменатель равен нулю. Передвиньте a и проследите за разрывом.',
     expressions: ['y=1/(x-a)'],
-    parameters: {a: {value: 1, min: -5, max: 5, step: 0.1}},
   },
   {
     title: 'Эллипс', category: 'Функции',
-    description: 'Параметрическая кривая. Замените верхнюю границу t на pi, чтобы получить половину эллипса.',
+    description: 'Поменяйте верхнюю границу t с 2*pi на pi. Останется верхняя половина эллипса.',
     expressions: ['(3*cos(t),2*sin(t))'],
-    parameters: {},
   },
   {
     title: 'Фигура Лиссажу', category: 'Функции',
-    description: 'Параметрическая траектория, у которой частоты по x и y относятся как 3 : 2.',
+    description: 'Пока t меняется от 0 до 2π, точка делает три колебания по горизонтали и два по вертикали.',
     expressions: ['(3*sin(3*t),2*sin(2*t))'],
-    parameters: {},
   },
   {
-    title: 'Касательные и экстремумы', category: 'Анализ',
-    description: 'Нули производной соответствуют точкам экстремума функции f(x) = x³ − 3x.',
+    title: 'Производная и экстремумы', category: 'Анализ',
+    description: 'В точках максимума и минимума этой функции производная равна нулю.',
     expressions: ['f(x)=x^3-3*x', 'diff(f(x),x)'],
-    parameters: {},
   },
   {
     title: 'Площадь под синусом', category: 'Анализ',
-    description: 'Определённый интеграл синуса от 0 до π равен 2, площадь под кривой закрашена.',
+    description: 'Площадь под графиком от 0 до π равна 2.',
     expressions: ['f(x)=sin(x)', 'integral(f(x),0,pi)'],
-    parameters: {},
   },
   {
     title: 'Распределение', category: 'Данные',
-    description: 'Сравните среднее и медиану списка и посмотрите его распределение на гистограмме.',
+    description: 'Замените 6 на 9 и сравните, как изменились среднее и медиана.',
     expressions: ['L=[1,2,2,3,4,5,6]', 'mean(L)', 'median(L)', 'histogram(L,5)'],
-    parameters: {},
   },
   {
     title: 'Линейная регрессия', category: 'Данные',
-    description: 'Облако точек и прямая регрессии y = 0.6x + 1.5 с коэффициентом R² = 0.9.',
+    description: 'Для этих точек получается прямая y = 0.6x + 1.5. Попробуйте изменить последнее значение Y.',
     expressions: ['X=[1,2,3,4]', 'Y=[2,3,3,4]', 'scatter(X,Y)'],
-    parameters: {},
   },
 ];
 
-const categories = ['Все', 'Функции', 'Анализ', 'Данные'];
-
-const closeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M6 18L18 6"/></svg>';
-
-function hasContent() {
-  return [...document.querySelectorAll('#rows .source')].some(input => input.value.trim());
-}
-
-export function initExamples() {
+export function initExamples(loadDocument) {
   const dialog = document.querySelector('#examplesDialog');
   const confirm = document.querySelector('#confirmDialog');
-  const opener = document.querySelector('#examplesButton');
-  let category = 'Все';
-  let pending = null;
-  let returnFocus = opener;
+  const cards = dialog.querySelector('.cards');
+  const chips = dialog.querySelectorAll('.chip');
+  const template = document.querySelector('#exampleTemplate');
 
-  const head = document.createElement('div');
-  head.className = 'dialog-head';
-  const title = document.createElement('h2');
-  title.id = 'examplesTitle';
-  title.textContent = 'Примеры';
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'dialog-close';
-  close.title = 'Закрыть';
-  close.setAttribute('aria-label', 'Закрыть примеры');
-  close.innerHTML = closeIcon;
-  head.append(title, close);
+  function choose(item) {
+    function open() {
+      dialog.close();
+      loadDocument(item.expressions, item.parameters, item.title);
+    }
 
-  const body = document.createElement('div');
-  body.className = 'dialog-body';
-  const chips = document.createElement('div');
-  chips.className = 'chips';
-  chips.setAttribute('role', 'group');
-  chips.setAttribute('aria-label', 'Категории примеров');
-  const chipButtons = categories.map(name => {
-    const chip = document.createElement('button');
-    chip.type = 'button';
-    chip.className = 'chip';
-    chip.textContent = name;
-    chip.addEventListener('click', () => { category = name; render(); });
-    chips.append(chip);
-    return chip;
-  });
-  const cards = document.createElement('div');
-  cards.className = 'cards';
-  body.append(chips, cards);
-  dialog.append(head, body);
+    const rows = document.querySelectorAll('#rows .source');
+    if (![...rows].some(input => input.value.trim())) return open();
 
-  function render() {
-    chipButtons.forEach((chip, i) => chip.setAttribute('aria-pressed', String(categories[i] === category)));
+    document.querySelector('#confirmName').textContent = item.title;
+    document.querySelector('#confirmOpen').onclick = () => {
+      confirm.close();
+      open();
+    };
+    confirm.showModal();
+  }
+
+  function showCategory(chip) {
+    for (const button of chips) button.setAttribute('aria-pressed', button === chip);
     cards.replaceChildren();
     for (const item of examples) {
-      if (category !== 'Все' && item.category !== category) continue;
-      const card = document.createElement('article');
-      card.className = 'card';
-      const tag = document.createElement('span');
-      tag.className = 'category';
-      tag.textContent = item.category;
-      const name = document.createElement('h3');
-      name.textContent = item.title;
-      const goal = document.createElement('p');
-      goal.className = 'goal';
-      goal.textContent = item.description;
-      const list = document.createElement('ul');
-      list.className = 'formulas';
-      for (const text of item.expressions) {
+      if (chip !== chips[0] && item.category !== chip.textContent) continue;
+      const card = template.content.firstElementChild.cloneNode(true);
+      card.querySelector('.category').textContent = item.category;
+      card.querySelector('h3').textContent = item.title;
+      card.querySelector('.goal').textContent = item.description;
+      const list = card.querySelector('ul');
+      for (const formula of item.expressions) {
         const li = document.createElement('li');
-        li.textContent = text;
+        li.textContent = formula;
         list.append(li);
       }
-      const open = document.createElement('button');
-      open.type = 'button';
-      open.className = 'button primary';
-      open.textContent = 'Открыть';
-      open.setAttribute('aria-label', 'Открыть пример «' + item.title + '»');
-      open.addEventListener('click', () => choose(item));
-      card.append(tag, name, goal, list, open);
+      const button = card.querySelector('button');
+      button.setAttribute('aria-label', 'Открыть пример «' + item.title + '»');
+      button.onclick = () => choose(item);
       cards.append(card);
     }
   }
 
-  function openExample(item) {
-    dialog.close();
-    loadDocument(item.expressions, item.parameters, item.title);
-  }
-
-  function choose(item) {
-    if (!hasContent()) { openExample(item); return; }
-    pending = item;
-    document.querySelector('#confirmName').textContent = item.title;
-    confirm.showModal();
-    document.querySelector('#confirmCancel').focus();
-  }
-
-  document.querySelector('#confirmCancel').addEventListener('click', () => confirm.close());
-  document.querySelector('#confirmOpen').addEventListener('click', () => {
-    const item = pending;
-    pending = null;
-    confirm.close();
-    if (item) openExample(item);
-  });
-  confirm.addEventListener('close', () => { pending = null; });
-  confirm.addEventListener('click', e => { if (e.target === confirm) confirm.close(); });
-
-  close.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
-  dialog.addEventListener('close', () => {
-    if (confirm.open) return;
-    returnFocus?.focus?.();
-  });
-
-  opener.addEventListener('click', () => {
-    returnFocus = opener;
-    render();
-    dialog.showModal();
-    chipButtons[0].focus();
-  });
-  render();
+  for (const chip of chips) chip.onclick = () => showCategory(chip);
+  showCategory(chips[0]);
+  document.querySelector('#confirmCancel').onclick = () => confirm.close();
+  document.querySelector('#examplesButton').onclick = () => dialog.showModal();
 }
