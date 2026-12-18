@@ -241,7 +241,7 @@ function renderAll() {
   active = null;
   sliders.clear();
   $('#title').textContent = model.title;
-  document.title = model.title + ' — Графика';
+  document.title = model.title + ' — Temu Desmos';
   rowsNode.replaceChildren(...model.rows.map(renderRow));
   changed();
 }
@@ -487,7 +487,7 @@ edit.onblur = () => {
     remember();
     model.title = title;
     $('#title').textContent = title;
-    document.title = title + ' — Графика';
+    document.title = title + ' — Temu Desmos';
     save();
   }
 };
