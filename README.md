@@ -4,14 +4,31 @@ Temu Desmos — учебный графический калькулятор н�
 
 ## Запуск
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python app.py
+Установите Python 3.11 или новее. Если скачали ZIP, распакуйте его. Откройте терминал в папке с `app.py` и `requirements.txt`.
+
+**Windows (PowerShell)**
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe app.py
 ```
 
-Откройте http://127.0.0.1:8000 — появится страница калькулятора. Документация API доступна по адресу http://127.0.0.1:8000/docs.
+**macOS и Linux**
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python app.py
+```
+
+Браузер откроется автоматически. Если этого не произошло, перейдите на http://127.0.0.1:8000. Оставьте терминал открытым. Для остановки сервера нажмите Ctrl+C. Для повторного запуска достаточно последней команды.
+
+Для быстрой проверки откройте «Примеры» → «Амплитуда и частота» и запустите анимацию параметра `a`. Высота волны на графике должна меняться. На телефоне кнопка примеров выглядит как четыре квадрата.
+
+## API
+
+Документация API доступна по адресу http://127.0.0.1:8000/docs.
 
 Проверить расчёт без интерфейса можно через `POST /api/calculate`:
 
@@ -69,6 +86,14 @@ python app.py
 
 ## Тесты
 
+Остановите сервер или откройте второй терминал в той же папке.
+
+```powershell
+# Windows
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
 ```bash
-python -m pytest -q
+# macOS и Linux
+.venv/bin/python -m pytest -q
 ```

@@ -101,11 +101,6 @@ export function initHelp() {
   search.autocomplete = 'off';
   searchBox.append(search);
 
-  // Ctrl+Z в поле поиска отменяет текст поиска, а не изменение документа.
-  search.addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && ['KeyZ', 'KeyY'].includes(e.code)) e.stopPropagation();
-  });
-
   const list = document.createElement('div');
   list.className = 'help-list';
   body.append(searchBox, list);

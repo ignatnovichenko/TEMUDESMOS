@@ -91,6 +91,7 @@ svg { width: 20px; height: 20px; display: block; flex: none; }
 main { flex: 1; min-height: 0; display: flex; }
 
 #panel {
+  container-type: size;
   width: var(--panel);
   min-width: 340px;
   max-width: 450px;
@@ -132,6 +133,10 @@ main { flex: 1; min-height: 0; display: flex; }
   top: calc(100% + 6px); left: 0;
   width: 230px; padding: 6px;
   display: grid; gap: 2px;
+  /* Под кнопкой остаётся высота панели за вычетом панели инструментов и отступа. */
+  max-height: calc(100cqh - 56px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .add-menu button {
   display: flex; align-items: center; gap: 10px;
@@ -308,7 +313,7 @@ main { flex: 1; min-height: 0; display: flex; }
 .radians { font-size: 12px; color: var(--muted); border: 1px solid var(--edge); border-radius: 999px; padding: 2px 9px; }
 
 /* ---------- Плоскость ---------- */
-#plane { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; background: #fff; }
+#plane { container-type: size; position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; background: #fff; }
 #graph { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; outline: none; }
 #graph:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; }
 
@@ -496,8 +501,8 @@ body.closed #expand[hidden] { display: inline-flex !important; }
   .top-button .label { display: none; }
   .top-button { width: 36px; padding: 0; justify-content: center; }
   main { flex-direction: column; }
-  #plane { order: 1; flex: 1 1 46%; min-height: 180px; border-bottom: 1px solid var(--edge); }
-  #panel { order: 2; width: 100%; min-width: 0; max-width: none; flex: 1 1 54%; border-right: 0; }
+  #plane { order: 1; flex: 1 1 46%; border-bottom: 1px solid var(--edge); }
+  #panel { order: 2; width: 100%; min-width: 0; max-width: none; min-height: min(166px, 100%); flex: 1 1 54%; border-right: 0; }
   body.closed #plane { flex: 1 1 auto; }
   .row-extra { padding-left: 48px; }
   .index { width: 20px; }
@@ -516,4 +521,32 @@ body.closed #expand[hidden] { display: inline-flex !important; }
   .kb-grid.main { grid-template-columns: repeat(7, minmax(0, 1fr)); }
   .kb-tab { padding: 6px 10px; }
   .help-item { flex-direction: column; gap: 6px; }
+}
+
+/* На коротком экране оставляем место для ввода и прокручиваем сами клавиши. */
+@media (max-width: 559px) {
+  .keyboard { max-height: min(42dvh, max(100px, 100dvh - 318px)); }
+}
+
+@media (min-width: 560px) and (max-height: 500px) {
+  main { flex-direction: row; }
+  #panel {
+    order: 0; flex: none; width: clamp(284px, 42vw, 350px);
+    min-width: 0; min-height: 0; border-right: 1px solid var(--edge);
+  }
+  #plane { border-bottom: 0; }
+  .keyboard { max-height: min(42dvh, max(100px, 100dvh - 204px)); }
+}
+
+@container (max-height: 220px) {
+  .panel-tools { padding-block: 4px; }
+  .panel-foot { display: flex; align-items: center; }
+  .panel-foot-row { padding: 0 10px; flex: none; }
+  .keyboard-toggle { border-bottom: 0; border-right: 1px solid var(--edge-soft); }
+  .radians { display: none; }
+}
+
+@container (max-height: 180px) {
+  .plane-tools { flex-direction: row-reverse; top: 6px; right: 6px; }
+  .options { max-height: calc(100cqh - 12px); overflow-y: auto; }
 }

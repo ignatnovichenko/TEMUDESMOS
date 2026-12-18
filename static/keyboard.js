@@ -152,8 +152,12 @@ function apply(key) {
     case 'backspace': backspace(); break;
     case 'newline': $('#add').click(); break;
   }
-  const input = $('.source:focus') || null;
-  input?.closest('.row')?.scrollIntoView({block: 'nearest'});
+  scrollToInput();
+}
+
+function scrollToInput() {
+  // Строка с ползунками может быть выше всей видимой панели.
+  $('.source:focus')?.scrollIntoView({block: 'nearest'});
 }
 
 export function initKeyboard() {
@@ -216,10 +220,6 @@ export function initKeyboard() {
     body.append(grid);
     grids.set(tab.id, grid);
   }
-  // «Новая строка» на основной вкладке занимает остаток последней строки.
-  const wide = $('.key.wide', grids.get('main'));
-  // «Новая строка» занимает две ячейки справа в третьем ряду, точка стоит под ⌫.
-
   function selectTab(id) {
     for (const [key, button] of tabButtons) {
       button.setAttribute('aria-selected', String(key === id));
@@ -239,7 +239,7 @@ export function initKeyboard() {
     e.preventDefault();
   });
 
-  const mobile = window.matchMedia('(max-width: 790px)');
+  const mobile = window.matchMedia('(max-width: 790px), (pointer: coarse)');
   function inputMode() {
     for (const input of document.querySelectorAll('.source')) {
       if (panel.hidden || !mobile.matches) input.removeAttribute('inputmode');
@@ -249,22 +249,13 @@ export function initKeyboard() {
   new MutationObserver(inputMode).observe($('#rows'), {childList: true});
   mobile.addEventListener('change', inputMode);
 
-  function scrollActive() {
-    requestAnimationFrame(() => {
-      const input = document.activeElement?.classList?.contains('source') ? document.activeElement : null;
-      (input || $('.row:focus-within'))?.closest('.row')?.scrollIntoView({block: 'nearest'});
-    });
-  }
+  new ResizeObserver(scrollToInput).observe($('#rows'));
 
   function setOpen(open) {
     panel.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
     inputMode();
-    if (open) {
-      const input = expressionInput();
-      input.focus();
-    }
-    scrollActive();
+    if (open) expressionInput();
   }
 
   toggle.addEventListener('click', () => setOpen(panel.hidden));
@@ -272,9 +263,9 @@ export function initKeyboard() {
     setOpen(false);
     toggle.focus();
   });
-  // Escape закрывает только верхний слой: открытый диалог имеет приоритет.
+  // Меню обрабатывает Escape раньше клавиатуры.
   document.addEventListener('keydown', e => {
-    if (e.key !== 'Escape' || panel.hidden || document.querySelector('dialog[open]')) return;
+    if (e.key !== 'Escape' || e.defaultPrevented || panel.hidden || $('dialog[open]')) return;
     setOpen(false);
   });
 }

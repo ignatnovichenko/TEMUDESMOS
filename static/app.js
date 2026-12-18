@@ -427,7 +427,12 @@ function menu(button, popup) {
   document.addEventListener('pointerdown', e => {
     if (!button.contains(e.target) && !popup.contains(e.target)) close();
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || e.defaultPrevented || popup.hidden || $('dialog[open]')) return;
+    e.preventDefault();
+    close();
+    button.focus({preventScroll: true});
+  });
   return close;
 }
 
@@ -453,7 +458,7 @@ $('#undo').onclick = () => restore(undoStack, redoStack);
 $('#redo').onclick = () => restore(redoStack, undoStack);
 document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || e.altKey || !['KeyZ', 'KeyY'].includes(e.code)) return;
-  if (e.target === $('#titleEdit')) return;
+  if (e.defaultPrevented || e.target === $('#titleEdit') || $('dialog[open]')) return;
   e.preventDefault();
   if (e.shiftKey || e.code === 'KeyY') $('#redo').click();
   else $('#undo').click();
